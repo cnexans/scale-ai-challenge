@@ -4,12 +4,13 @@
   "license": "MIT",
   "scripts": {
     "start": "parcel src/index.html --dist-dir public",
-    "build": "parcel build src/index.html --dist-dir public"
+    "build": "parcel build src/index.html --dist-dir public",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@types/three": "^0.156.0",
+    "@types/three": "^0.157.0",
     "buffer": "^5.5.0||^6.0.0",
     "parcel": "^2.9.3",
     "typescript": "^5.2.2"
