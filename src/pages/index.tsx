@@ -1,6 +1,6 @@
-import { Html, KeyboardControls, PerspectiveCamera, Points, Segment, Segments, useKeyboardControls } from "@react-three/drei";
+import { Html, KeyboardControls, PerspectiveCamera, Segment, Segments, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { startTransition, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAsync } from "react-use";
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from "three";
 import type { Cuboid, DataPoint, Dataset } from "../types";
@@ -16,20 +16,32 @@ function fetchFrames(): Promise<Dataset[]> {
 }
 
 function PointCloud({ points }: { points: DataPoint[] }) {
-  const positionArray = useMemo(() => {
-    console.log('recomputing points', points.length)
-    return new Float32Array(points.flat());
+  const geometryRef = useRef<BufferGeometry>(new BufferGeometry());
+
+  useEffect(() => {
+    if (!points || points.length === 0) return;
+
+    const flat = new Float32Array(points.flat());
+    if (geometryRef.current.getAttribute("position")?.count !== points.length) {
+      geometryRef.current.setAttribute("position", new Float32BufferAttribute(flat, 3));
+    } else {
+      // Actualizamos el buffer sin realocar
+      const attr = geometryRef.current.getAttribute("position");
+      attr.array.set(flat);
+      attr.needsUpdate = true;
+    }
+
+    geometryRef.current.computeBoundingSphere();
   }, [points]);
 
-  if (positionArray.length === 0) return null;
+  if (!points || points.length === 0) return null;
 
   return (
-    <Points positions={positionArray}>
-      <pointsMaterial size={0.07} color="white" />
-    </Points>
+    <points geometry={geometryRef.current} frustumCulled={false}>
+      <pointsMaterial attach="material" size={0.07} color="white" sizeAttenuation />
+    </points>
   );
 }
-
 
 function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   const cx = cuboid["position.x"];
@@ -128,7 +140,7 @@ export function KeyboardCameraControls() {
   return null
 }
 
-function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChange: (frame: number) => void, frames: number[], frameCount: number, currentFrame: number }) {
+function SceneControls({ onChange, frames, frameCount, currentFrame, onPlay, onStop, playing }: { onChange: (frame: number) => void, frames: number[], frameCount: number, currentFrame: number, onPlay: () => void, onStop: () => void, playing: boolean }) {
   const { camera } = useThree()
   // Bottom right of current camera
   const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
@@ -172,7 +184,7 @@ function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChang
   }
 
   return (
-    <Html position={position}>
+    <Html position={position} transform={false}>
       <div className="controls">
         <div className="controls__moving">
           <button onClick={() => onPress({ forward: true })}>Q</button>
@@ -184,6 +196,8 @@ function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChang
         </div>
 
         <div className="controls__frame">
+          {!playing && <button onClick={onPlay}>Play</button>}
+          {playing && <button onClick={onStop}>Stop</button>}
           <div className="controls__frame__indicator">
             {currentFrame + 1}/{frameCount}
           </div>
@@ -197,9 +211,9 @@ function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChang
             <button onClick={() => onPress({ rotateUp: true })}>↑</button>
           </div>
           <div>
-            <button onClick={() => onPress({rotateLeft: true})}>←</button>
-            <button onClick={() => onPress({rotateDown: true})}>↓</button>
-            <button onClick={() => onPress({rotateRight: true})}>→</button>
+            <button onClick={() => onPress({ rotateLeft: true })}>←</button>
+            <button onClick={() => onPress({ rotateDown: true })}>↓</button>
+            <button onClick={() => onPress({ rotateRight: true })}>→</button>
           </div>
         </div>
       </div>
@@ -207,24 +221,61 @@ function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChang
   );
 }
 
+const FRAME_INTERVAL_MS = 100;
 
 export default function Home() {
   const { value, loading, error } = useAsync(fetchFrames);
-  const controlsDiv = useRef<HTMLDivElement>(null);
-  const [currentFrame, setCurrentFrame] = useState(23);
+  const [playing, setPlaying] = useState(false);
+  const [currentFrame, setCurrentFrame] = useState(0);
+  const requestRef = useRef<number | undefined>(undefined);
+  const lastTimestampRef = useRef<number | undefined>(undefined);
+
+  const frameCount = value?.length || 0;
+
+  const advanceFrame = () => {
+    setCurrentFrame((prev) => (prev + 1) % frameCount);
+  };
+
+  const animate = (timestamp: number) => {
+    if (!lastTimestampRef.current) lastTimestampRef.current = timestamp;
+    const delta = timestamp - lastTimestampRef.current;
+
+    if (delta >= FRAME_INTERVAL_MS) {
+      advanceFrame();
+      lastTimestampRef.current = timestamp;
+    }
+
+    requestRef.current = requestAnimationFrame(animate);
+  };
+
+  useEffect(() => {
+    if (playing) {
+      requestRef.current = requestAnimationFrame(animate);
+    } else {
+      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      requestRef.current = undefined;
+      lastTimestampRef.current = undefined;
+    }
+
+    return () => {
+      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+    };
+  }, [playing]);
 
 
   const onChangeCurrentFrame = (frame: number) => {
-    startTransition(() => {
-      setCurrentFrame(frame);
-    })
+    if (playing) {
+      return;
+    }
+
+    setCurrentFrame(frame);
   }
 
   if (loading) return <div>Loading...</div>
   if (error) return <div>Error: {error.message}</div>
 
   return (
-    <main style={{ height: "100vh", width: "100vw", background: "black", position: "relative" }}>
+    <main className="container">
       <KeyboardControls
         map={[
           { name: "forward", keys: ["q", "Q"] },
@@ -240,12 +291,11 @@ export default function Home() {
         ]}>
         <Canvas>
           <PerspectiveCamera makeDefault position={[0, -37, 30]} fov={75} far={150} rotation={[1.26, 0, 0]} />
-          <SceneControls onChange={onChangeCurrentFrame} currentFrame={currentFrame} frames={value?.map(d => d.frame_id)!} frameCount={value?.length!} />
+          <SceneControls onChange={onChangeCurrentFrame} currentFrame={currentFrame} frames={value?.map(d => d.frame_id)!} frameCount={value?.length!} onPlay={() => setPlaying(true)} onStop={() => setPlaying(false)} playing={playing} />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />
           <PointCloud points={value?.[currentFrame].points!} />
           {value?.[currentFrame].cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
-          <axesHelper args={[5]} />
           <KeyboardCameraControls />
         </Canvas>
       </KeyboardControls>
