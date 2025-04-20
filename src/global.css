@@ -125,6 +125,16 @@ input[type="range"]::-moz-range-thumb:hover {
   position: fixed;
 }
 
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-indicator {
+  animation: spin 1s linear infinite;
+  border-radius: 100%;
+}
+
 .controls {
   flex-direction: row;
   width: 100%;

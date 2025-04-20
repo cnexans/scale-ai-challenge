@@ -18,20 +18,48 @@ import {
 } from "../components/SceneControls";
 import type { Dataset } from "../types";
 
-function fetchFrames(): Promise<Dataset[]> {
-  const requests = new Array(50)
-    .fill(0)
-    .map((_, i) => `frame_${String(i).padStart(2, "0")}.json`)
-    .map((frame) =>
-      fetch(`https://static.scale.com/uploads/pandaset-challenge/${frame}`),
-    );
+const minimumFrames = 10;
+const frameCount = 50;
 
-  return Promise.all(requests)
-    .then((responses) =>
-      Promise.all(responses.map((response) => response.json())),
-    )
-    .then((frames) => frames);
+function useProgressiveFrameLoader(): {
+  frames: (Dataset | undefined)[];
+  loading: boolean;
+  error: Error | null;
+} {
+  const [frames, setFrames] = useState<(Dataset | undefined)[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const temp: (Dataset | undefined)[] = Array(frameCount).fill(undefined);
+    let ready = 0;
+
+    const loadFrame = async (i: number) => {
+      try {
+        const res = await fetch(`https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`);
+        const json = await res.json();
+        temp[i] = json;
+        ready++;
+
+        if (ready === minimumFrames) {
+          setFrames([...temp]);
+          setLoading(false);
+        } else if (ready > minimumFrames) {
+          setFrames([...temp]);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error("Unknown error"));
+      }
+    };
+
+    for (let i = 0; i < frameCount; i++) {
+      loadFrame(i);
+    }
+  }, []);
+
+  return { frames, loading, error };
 }
+
 
 function LoadingState() {
   const { camera } = useThree();
@@ -50,13 +78,12 @@ function LoadingState() {
 const FRAME_INTERVAL_MS = 100;
 
 export default function Home() {
-  const { value, loading, error } = useAsync(fetchFrames);
+  const { frames, loading, error } = useProgressiveFrameLoader();
   const [playing, setPlaying] = useState(false);
   const [currentFrame, setCurrentFrame] = useState(0);
   const requestRef = useRef<number | undefined>(undefined);
   const lastTimestampRef = useRef<number | undefined>(undefined);
   const containerRef = useRef<HTMLCanvasElement>(null);
-  const frameCount = value?.length || 0;
 
   const advanceFrame = () => {
     setCurrentFrame((prev) => (prev + 1) % frameCount);
@@ -94,6 +121,8 @@ export default function Home() {
 
   if (error) return <div>Error: {error.message}</div>;
 
+  const showLoading = loading || !frames[currentFrame];
+
   return (
     <main className="container" ref={containerRef}>
       <KeyboardControls map={keyboardControlsMapping}>
@@ -108,20 +137,20 @@ export default function Home() {
           <SceneControls
             onChange={onChangeCurrentFrame}
             currentFrame={currentFrame}
-            frames={value?.map((d) => d.frame_id)!}
-            frameCount={value?.length!}
+            frameCount={frameCount}
             onPlay={() => setPlaying(true)}
             onStop={() => setPlaying(false)}
             playing={playing}
             containerRef={containerRef}
+            loading={loading}
           />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />
-          {loading && <LoadingState />}
-          {value?.[currentFrame]?.points && (
-            <PointCloud points={value?.[currentFrame].points} />
+          {showLoading && <LoadingState />}
+          {frames[currentFrame]?.points && (
+            <PointCloud points={frames[currentFrame].points} />
           )}
-          {value?.[currentFrame]?.cuboids.map((cuboid) => (
+          {frames[currentFrame]?.cuboids.map((cuboid) => (
             <CuboidTag key={cuboid.uuid} cuboid={cuboid} />
           ))}
           <KeyboardCameraControls />

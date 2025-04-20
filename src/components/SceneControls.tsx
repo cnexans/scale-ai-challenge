@@ -20,6 +20,7 @@ import {
   MoveRight,
   CornerUpLeft,
   CornerUpRight,
+  Loader2,
 } from "lucide-react";
 
 type ControlAction = {
@@ -87,22 +88,22 @@ export function KeyboardCameraControls() {
 
 export function SceneControls({
   onChange,
-  frames,
   frameCount,
   currentFrame,
   onPlay,
   onStop,
   playing,
   containerRef,
+  loading,
 }: {
   onChange: (frame: number) => void;
-  frames: number[];
   frameCount: number;
   currentFrame: number;
   onPlay: () => void;
   onStop: () => void;
   playing: boolean;
   containerRef: RefObject<HTMLCanvasElement | null>;
+  loading: boolean;
 }) {
   const { camera } = useThree();
 
@@ -173,7 +174,12 @@ export function SceneControls({
         </div>
 
         <div className="controls__frame">
-          {!playing && (
+          {!playing && loading && (
+            <button className="loading-indicator">
+              <Loader2 size={18} />
+            </button>
+          )}
+          {!playing && !loading && (
             <button className="play-button" onClick={onPlay}>
               <Play size={18} />
             </button>
