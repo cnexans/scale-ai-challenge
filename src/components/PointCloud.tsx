@@ -7,21 +7,13 @@ import {
   Color,
 } from "three";
 
-export function PointCloud({ points }: { points: DataPoint[] }) {
+export function PointCloud({ points, maxZ = 20, minZ = -5 }: { points: DataPoint[]; maxZ?: number; minZ?: number }) {
   const geometryRef = useRef<BufferGeometry>(new BufferGeometry());
 
   useEffect(() => {
     if (!points || points.length === 0) return;
 
     const flat = new Float32Array(points.flat());
-
-    // Calculate min and max Z coordinates
-    let minZ = Infinity;
-    let maxZ = -Infinity;
-    for (let i = 2; i < flat.length; i += 3) {
-      minZ = Math.min(minZ, flat[i]);
-      maxZ = Math.max(maxZ, flat[i]);
-    }
 
     // Create color array
     const colors = new Float32Array(points.length * 3);
