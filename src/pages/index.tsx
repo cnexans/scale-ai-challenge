@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  Html,
-  KeyboardControls,
-  PerformanceMonitor,
-  PerspectiveCamera,
-} from "@react-three/drei";
+import { Html, KeyboardControls, PerspectiveCamera } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Vector3 } from "three";
@@ -163,7 +158,6 @@ export default function Home() {
           {frames[currentFrame]?.cuboids.map((cuboid) => (
             <CuboidTag key={cuboid.uuid} cuboid={cuboid} />
           ))}
-          <PerformanceMonitor flipflops={3} />
         </Canvas>
       </KeyboardControls>
     </main>

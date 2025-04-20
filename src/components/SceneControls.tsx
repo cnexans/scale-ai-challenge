@@ -263,22 +263,26 @@ export function SceneControls({
           <div className="controls__frame__indicator">
             {currentFrame + 1}/{frameCount}
           </div>
-          {!loading && <div className="controls__frame__discrete">
-            <button onClick={onPrevious}>
-              <ChevronLeft size={18} />
-            </button>
-            <button onClick={onNext}>
-              <ChevronRight size={18} />
-            </button>
-          </div>}
+          {!loading && (
+            <div className="controls__frame__discrete">
+              <button onClick={onPrevious}>
+                <ChevronLeft size={18} />
+              </button>
+              <button onClick={onNext}>
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          )}
           <div className="controls__frame__input">
-            {!loading && <input
-              type="range"
-              min={1}
-              max={frameCount}
-              value={currentFrame + 1}
-              onChange={onChangeRange}
-            />}
+            {!loading && (
+              <input
+                type="range"
+                min={1}
+                max={frameCount}
+                value={currentFrame + 1}
+                onChange={onChangeRange}
+              />
+            )}
           </div>
         </div>
 
