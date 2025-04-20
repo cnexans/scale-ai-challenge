@@ -1,13 +1,12 @@
+import React from "react";
 import {
   Html,
   KeyboardControls,
   PerformanceMonitor,
   PerspectiveCamera,
-  useKeyboardControls,
 } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAsync } from "react-use";
 import { Vector3 } from "three";
 import { CuboidTag } from "../components/CuboidTag";
 import { PointCloud } from "../components/PointCloud";

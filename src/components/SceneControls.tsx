@@ -1,27 +1,21 @@
 import { Html, useKeyboardControls } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { useFullscreen, useToggle } from "react-use";
-import { Vector3 } from "three";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
-  ArrowUp,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   ChevronLeft,
   ChevronRight,
-  Play,
-  Pause,
+  Loader2,
   Maximize,
   Minimize,
-  MoveUp,
-  MoveDown,
-  MoveLeft,
-  MoveRight,
-  CornerUpLeft,
-  CornerUpRight,
-  Loader2,
+  Pause,
+  Play,
 } from "lucide-react";
+import React, { RefObject, useCallback, useEffect, useRef } from "react";
+import { useFullscreen, useToggle } from "react-use";
+import { Vector3 } from "three";
 
 type ControlAction = {
   forward?: boolean | undefined | null;
@@ -144,7 +138,7 @@ export function SceneControls({
     heldRef.current = null;
   };
 
-  // @ts-ignore
+  // @ts-expect-error nullable is required to initialize ref
   const isFullscreen = useFullscreen(containerRef, show, {
     onClose: () => toggle(false),
   });
@@ -153,13 +147,6 @@ export function SceneControls({
     camera.position.x,
     camera.position.y,
     camera.position.z,
-  );
-
-  const onPress = useCallback(
-    (action: ControlAction) => {
-      handleControls({ camera, action, togglePlay, spacePressedRef });
-    },
-    [camera, togglePlay],
   );
 
   const onPrevious = useCallback(() => {

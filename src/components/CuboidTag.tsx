@@ -1,3 +1,4 @@
+import React from "react";
 import { Segment, Segments, Html } from "@react-three/drei";
 import { Cuboid } from "../types";
 import { useMemo, useState, useCallback, useRef } from "react";

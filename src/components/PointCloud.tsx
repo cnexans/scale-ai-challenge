@@ -1,3 +1,4 @@
+import React from "react";
 import { DataPoint } from "../types";
 import { useRef, useEffect, useMemo } from "react";
 import {
