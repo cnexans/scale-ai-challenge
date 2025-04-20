@@ -1,6 +1,6 @@
 import { Html, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { RefObject, useCallback, useRef, useState } from "react";
+import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useFullscreen, useToggle } from "react-use";
 import { Vector3 } from "three";
 import {
@@ -116,6 +116,34 @@ export function SceneControls({
   const spacePressedRef = useRef(false);
 
   const [show, toggle] = useToggle(false);
+
+  const heldRef = useRef<ControlAction | null>(null);
+
+  useEffect(() => {
+    let frame: number;
+    const loop = () => {
+      if (heldRef.current) {
+        handleControls({
+          camera,
+          action: heldRef.current,
+          togglePlay,
+          spacePressedRef,
+        });
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(frame);
+  }, [camera, togglePlay]);
+
+  const handleHoldStart = (action: ControlAction) => {
+    heldRef.current = action;
+  };
+
+  const handleHoldEnd = () => {
+    heldRef.current = null;
+  };
+
   // @ts-ignore
   const isFullscreen = useFullscreen(containerRef, show, {
     onClose: () => toggle(false),
@@ -184,12 +212,48 @@ export function SceneControls({
     >
       <div className="controls">
         <div className="controls__moving">
-          <button onClick={() => onPress({ forward: true })}>Q</button>
-          <button onClick={() => onPress({ up: true })}>W</button>
-          <button onClick={() => onPress({ backward: true })}>E</button>
-          <button onClick={() => onPress({ left: true })}>A</button>
-          <button onClick={() => onPress({ down: true })}>S</button>
-          <button onClick={() => onPress({ right: true })}>D</button>
+          <button
+            onPointerDown={() => handleHoldStart({ forward: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            Q
+          </button>
+          <button
+            onPointerDown={() => handleHoldStart({ up: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            W
+          </button>
+          <button
+            onPointerDown={() => handleHoldStart({ backward: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            E
+          </button>
+          <button
+            onPointerDown={() => handleHoldStart({ left: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            A
+          </button>
+          <button
+            onPointerDown={() => handleHoldStart({ down: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            S
+          </button>
+          <button
+            onPointerDown={() => handleHoldStart({ right: true })}
+            onPointerUp={handleHoldEnd}
+            onPointerLeave={handleHoldEnd}
+          >
+            D
+          </button>
         </div>
 
         <div className="controls__frame">
@@ -232,18 +296,34 @@ export function SceneControls({
 
         <div className="controls__rotating">
           <div>
-            <button onClick={() => onPress({ rotateUp: true })}>
+            <button
+              onPointerDown={() => handleHoldStart({ rotateUp: true })}
+              onPointerUp={handleHoldEnd}
+              onPointerLeave={handleHoldEnd}
+            >
               <ArrowUp size={18} />
             </button>
           </div>
           <div>
-            <button onClick={() => onPress({ rotateLeft: true })}>
+            <button
+              onPointerDown={() => handleHoldStart({ rotateLeft: true })}
+              onPointerUp={handleHoldEnd}
+              onPointerLeave={handleHoldEnd}
+            >
               <ArrowLeft size={18} />
             </button>
-            <button onClick={() => onPress({ rotateDown: true })}>
+            <button
+              onPointerDown={() => handleHoldStart({ rotateDown: true })}
+              onPointerUp={handleHoldEnd}
+              onPointerLeave={handleHoldEnd}
+            >
               <ArrowDown size={18} />
             </button>
-            <button onClick={() => onPress({ rotateRight: true })}>
+            <button
+              onPointerDown={() => handleHoldStart({ rotateRight: true })}
+              onPointerUp={handleHoldEnd}
+              onPointerLeave={handleHoldEnd}
+            >
               <ArrowRight size={18} />
             </button>
           </div>
