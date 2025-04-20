@@ -1,1 +1,40 @@
 @import "npm:normalize.css";
+
+:root {
+    --accent: #87CEEB;
+    --primary: #0033AA;
+    --light-gray: #fafafa;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+    background: var(--light-gray);
+    border: var(--primary)
+}
+
+.controls {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+}
+
+.controls__moving {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 8px;
+}
+
+.controls__rotating {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    div {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+    }
+}

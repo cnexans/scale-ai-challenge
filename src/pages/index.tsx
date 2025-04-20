@@ -1,8 +1,8 @@
-import React, { useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { useAsync, useKey } from "react-use";
-import { Points, Text, PerspectiveCamera, CameraControls, KeyboardControls, useKeyboardControls, Segments, Segment, Point } from "@react-three/drei";
-import { StaticReadUsage, Vector3, Matrix4, Float32BufferAttribute, BufferGeometry, Color } from "three";
+import { Html, KeyboardControls, PerspectiveCamera, Points, Segment, Segments, useKeyboardControls } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { startTransition, useMemo, useRef, useState } from "react";
+import { useAsync } from "react-use";
+import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from "three";
 import type { Cuboid, DataPoint, Dataset } from "../types";
 
 function fetchFrames(): Promise<Dataset[]> {
@@ -16,13 +16,20 @@ function fetchFrames(): Promise<Dataset[]> {
 }
 
 function PointCloud({ points }: { points: DataPoint[] }) {
-  const positionArray = useMemo(() => new Float32Array(points.flat()), [points]);
+  const positionArray = useMemo(() => {
+    console.log('recomputing points', points.length)
+    return new Float32Array(points.flat());
+  }, [points]);
+
+  if (positionArray.length === 0) return null;
+
   return (
     <Points positions={positionArray}>
       <pointsMaterial size={0.07} color="white" />
     </Points>
   );
 }
+
 
 function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   const cx = cuboid["position.x"];
@@ -54,7 +61,7 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
 
 export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
   const cuboidVertices = useMemo(() => getCuboidVertices(cuboid), [cuboid]);
-  
+
   const edges = useMemo(() => [
     [0, 1], [1, 2], [2, 3], [3, 0], // Base
     [4, 5], [5, 6], [6, 7], [7, 4], // Top
@@ -121,14 +128,103 @@ export function KeyboardCameraControls() {
   return null
 }
 
+function SceneControls({ onChange, frames, frameCount, currentFrame }: { onChange: (frame: number) => void, frames: number[], frameCount: number, currentFrame: number }) {
+  const { camera } = useThree()
+  // Bottom right of current camera
+  const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
+
+  const onPress = function ({
+    forward, backward, left, right,
+    up, down,
+    rotateLeft, rotateRight,
+    rotateUp, rotateDown,
+  }: {
+    forward?: boolean | undefined | null;
+    backward?: boolean | undefined | null;
+    left?: boolean | undefined | null;
+    right?: boolean | undefined | null;
+    up?: boolean | undefined | null;
+    down?: boolean | undefined | null;
+    rotateLeft?: boolean | undefined | null;
+    rotateRight?: boolean | undefined | null;
+    rotateUp?: boolean | undefined | null;
+    rotateDown?: boolean | undefined | null;
+  }) {
+    const moveSpeed = 0.5;
+    const rotSpeed = 0.02;
+
+    // Movimiento relativo a la orientación de la cámara
+    if (forward) camera.translateY(moveSpeed);
+    if (backward) camera.translateY(-moveSpeed);
+    if (left) camera.translateX(-moveSpeed);
+    if (right) camera.translateX(moveSpeed);
+    if (up) camera.translateZ(-moveSpeed);
+    if (down) camera.translateZ(moveSpeed);
+
+    // Rotación segura en ejes locales
+    const zAxis = new Vector3(0, 0, 1); // roll
+    if (rotateLeft) camera.rotateOnWorldAxis(zAxis, rotSpeed);
+    if (rotateRight) camera.rotateOnWorldAxis(zAxis, -rotSpeed);
+    if (rotateUp) camera.rotateX(rotSpeed);
+    if (rotateDown) camera.rotateX(-rotSpeed);
+
+    camera.updateMatrixWorld();
+  }
+
+  return (
+    <Html position={position}>
+      <div className="controls">
+        <div className="controls__moving">
+          <button onClick={() => onPress({ forward: true })}>Q</button>
+          <button onClick={() => onPress({ up: true })}>W</button>
+          <button onClick={() => onPress({ backward: true })}>E</button>
+          <button onClick={() => onPress({ left: true })}>A</button>
+          <button onClick={() => onPress({ down: true })}>S</button>
+          <button onClick={() => onPress({ right: true })}>D</button>
+        </div>
+
+        <div className="controls__frame">
+          <div className="controls__frame__indicator">
+            {currentFrame + 1}/{frameCount}
+          </div>
+          <div className="controls__frame__input">
+            <input type="range" min={1} max={frameCount} value={currentFrame + 1} onChange={(e) => onChange(Number(e.target.value) - 1)} />
+          </div>
+        </div>
+
+        <div className="controls__rotating">
+          <div>
+            <button onClick={() => onPress({ rotateUp: true })}>↑</button>
+          </div>
+          <div>
+            <button onClick={() => onPress({rotateLeft: true})}>←</button>
+            <button onClick={() => onPress({rotateDown: true})}>↓</button>
+            <button onClick={() => onPress({rotateRight: true})}>→</button>
+          </div>
+        </div>
+      </div>
+    </Html>
+  );
+}
+
 
 export default function Home() {
-  const { value, loading, error } = useAsync(fetchFrames)
+  const { value, loading, error } = useAsync(fetchFrames);
+  const controlsDiv = useRef<HTMLDivElement>(null);
+  const [currentFrame, setCurrentFrame] = useState(23);
+
+
+  const onChangeCurrentFrame = (frame: number) => {
+    startTransition(() => {
+      setCurrentFrame(frame);
+    })
+  }
+
   if (loading) return <div>Loading...</div>
   if (error) return <div>Error: {error.message}</div>
 
   return (
-    <main style={{ height: "100vh", width: "100vw", background: "black" }}>
+    <main style={{ height: "100vh", width: "100vw", background: "black", position: "relative" }}>
       <KeyboardControls
         map={[
           { name: "forward", keys: ["q", "Q"] },
@@ -143,11 +239,12 @@ export default function Home() {
           { name: "rotateDown", keys: ["ArrowDown"] },
         ]}>
         <Canvas>
-          <PerspectiveCamera makeDefault position={[0, -37, 30]} fov={75} far={75} rotation={[1.26, 0, 0]} />
+          <PerspectiveCamera makeDefault position={[0, -37, 30]} fov={75} far={150} rotation={[1.26, 0, 0]} />
+          <SceneControls onChange={onChangeCurrentFrame} currentFrame={currentFrame} frames={value?.map(d => d.frame_id)!} frameCount={value?.length!} />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />
-          <PointCloud points={value?.[0].points!} />
-          {value?.[0].cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
+          <PointCloud points={value?.[currentFrame].points!} />
+          {value?.[currentFrame].cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
           <axesHelper args={[5]} />
           <KeyboardCameraControls />
         </Canvas>
