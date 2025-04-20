@@ -55,7 +55,7 @@ export default function Home() {
   const [currentFrame, setCurrentFrame] = useState(0);
   const requestRef = useRef<number | undefined>(undefined);
   const lastTimestampRef = useRef<number | undefined>(undefined);
-
+  const containerRef = useRef<HTMLCanvasElement>(null);
   const frameCount = value?.length || 0;
 
   const advanceFrame = () => {
@@ -89,17 +89,13 @@ export default function Home() {
   }, [playing]);
 
   const onChangeCurrentFrame = (frame: number) => {
-    if (playing) {
-      return;
-    }
-
     setCurrentFrame(frame);
   };
 
   if (error) return <div>Error: {error.message}</div>;
 
   return (
-    <main className="container">
+    <main className="container" ref={containerRef}>
       <KeyboardControls map={keyboardControlsMapping}>
         <Canvas>
           <PerspectiveCamera
@@ -117,6 +113,7 @@ export default function Home() {
             onPlay={() => setPlaying(true)}
             onStop={() => setPlaying(false)}
             playing={playing}
+            containerRef={containerRef}
           />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />

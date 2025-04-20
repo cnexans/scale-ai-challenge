@@ -30,7 +30,9 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   ];
 
   const rotationMatrix = new Matrix4().makeRotationZ(yaw);
-  corners.forEach((v) => v.applyMatrix4(rotationMatrix).add(new Vector3(cx, cy, cz)));
+  corners.forEach((v) =>
+    v.applyMatrix4(rotationMatrix).add(new Vector3(cx, cy, cz)),
+  );
   return corners;
 }
 
@@ -40,11 +42,20 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
 
   const edges = useMemo(
     () => [
-      [0, 1], [1, 2], [2, 3], [3, 0],
-      [4, 5], [5, 6], [6, 7], [7, 4],
-      [0, 4], [1, 5], [2, 6], [3, 7],
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 0],
+      [4, 5],
+      [5, 6],
+      [6, 7],
+      [7, 4],
+      [0, 4],
+      [1, 5],
+      [2, 6],
+      [3, 7],
     ],
-    [cuboid]
+    [cuboid],
   );
 
   const geometry = useMemo(() => new BufferGeometry(), []);
@@ -65,7 +76,7 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
         opacity: 0.5,
         side: 2,
       }),
-    []
+    [],
   );
 
   const tagPosition = useMemo(() => {

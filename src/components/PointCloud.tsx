@@ -7,7 +7,15 @@ import {
   Color,
 } from "three";
 
-export function PointCloud({ points, maxZ = 20, minZ = -5 }: { points: DataPoint[]; maxZ?: number; minZ?: number }) {
+export function PointCloud({
+  points,
+  maxZ = 20,
+  minZ = -5,
+}: {
+  points: DataPoint[];
+  maxZ?: number;
+  minZ?: number;
+}) {
   const geometryRef = useRef<BufferGeometry>(new BufferGeometry());
 
   useEffect(() => {
@@ -22,8 +30,9 @@ export function PointCloud({ points, maxZ = 20, minZ = -5 }: { points: DataPoint
       const t = (z - minZ) / (maxZ - minZ); // Normalized height (0 to 1)
 
       // Create a gradient from blue (cold/low) to red (hot/high)
+      // Hue: 0.6 (blue) to 0 (red)
       const color = new Color();
-      color.setHSL(0.6 * (1 - t), 1, 0.5); // Hue: 0.6 (blue) to 0 (red)
+      color.setHSL(0.6 * (1 - t), 1, 0.5);
 
       colors[i * 3] = color.r;
       colors[i * 3 + 1] = color.g;
@@ -57,7 +66,7 @@ export function PointCloud({ points, maxZ = 20, minZ = -5 }: { points: DataPoint
     const material = new PointsMaterial({
       size: 0.07,
       sizeAttenuation: true,
-      vertexColors: true, // Enable vertex colors
+      vertexColors: true,
     });
 
     return material;

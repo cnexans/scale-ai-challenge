@@ -1,6 +1,26 @@
 import { Html, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { RefObject, useState } from "react";
+import { useFullscreen, useToggle } from "react-use";
 import { Vector3 } from "three";
+import {
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Pause,
+  Maximize,
+  Minimize,
+  MoveUp,
+  MoveDown,
+  MoveLeft,
+  MoveRight,
+  CornerUpLeft,
+  CornerUpRight,
+} from "lucide-react";
 
 type ControlAction = {
   forward?: boolean | undefined | null;
@@ -73,6 +93,7 @@ export function SceneControls({
   onPlay,
   onStop,
   playing,
+  containerRef,
 }: {
   onChange: (frame: number) => void;
   frames: number[];
@@ -81,20 +102,66 @@ export function SceneControls({
   onPlay: () => void;
   onStop: () => void;
   playing: boolean;
+  containerRef: RefObject<HTMLCanvasElement | null>;
 }) {
   const { camera } = useThree();
+
+  const [show, toggle] = useToggle(false);
+  // @ts-ignore
+  const isFullscreen = useFullscreen(containerRef, show, {
+    onClose: () => toggle(false),
+  });
+
   const position = new Vector3(
     camera.position.x,
     camera.position.y,
     camera.position.z,
   );
 
-  const onPress = function (action: ControlAction) {
+  const onPress = (action: ControlAction) => {
     handleControls({ camera, action });
   };
 
+  const onPrevious = () => {
+    if (playing) {
+      return;
+    }
+
+    if (currentFrame == 0) {
+      onChange(frameCount - 1);
+      return;
+    }
+    onChange(currentFrame - 1);
+  };
+
+  const onNext = () => {
+    if (playing) {
+      return;
+    }
+
+    if (currentFrame == frameCount - 1) {
+      onChange(0);
+      return;
+    }
+    onChange(currentFrame + 1);
+  };
+
+  const onChangeRange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(Number(e.target.value) - 1);
+  };
+
   return (
-    <Html position={position} transform={false}>
+    <Html
+      position={position}
+      transform={false}
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        zIndex: 10,
+      }}
+    >
       <div className="controls">
         <div className="controls__moving">
           <button onClick={() => onPress({ forward: true })}>Q</button>
@@ -106,33 +173,25 @@ export function SceneControls({
         </div>
 
         <div className="controls__frame">
-          {!playing && <button onClick={onPlay}>Play</button>}
-          {playing && <button onClick={onStop}>Stop</button>}
+          {!playing && (
+            <button className="play-button" onClick={onPlay}>
+              <Play size={18} />
+            </button>
+          )}
+          {playing && (
+            <button className="stop-button" onClick={onStop}>
+              <Pause size={18} />
+            </button>
+          )}
           <div className="controls__frame__indicator">
             {currentFrame + 1}/{frameCount}
           </div>
           <div className="controls__frame__discrete">
-            <button
-              onClick={() => {
-                if (currentFrame == 0) {
-                  onChange(frameCount - 1);
-                  return;
-                }
-                onChange(currentFrame - 1);
-              }}
-            >
-              {"<"}
+            <button onClick={onPrevious}>
+              <ChevronLeft size={18} />
             </button>
-            <button
-              onClick={() => {
-                if (currentFrame == frameCount - 1) {
-                  onChange(0);
-                  return;
-                }
-                onChange(currentFrame + 1);
-              }}
-            >
-              {">"}
+            <button onClick={onNext}>
+              <ChevronRight size={18} />
             </button>
           </div>
           <div className="controls__frame__input">
@@ -141,20 +200,43 @@ export function SceneControls({
               min={1}
               max={frameCount}
               value={currentFrame + 1}
-              onChange={(e) => onChange(Number(e.target.value) - 1)}
+              onChange={onChangeRange}
             />
           </div>
         </div>
 
         <div className="controls__rotating">
           <div>
-            <button onClick={() => onPress({ rotateUp: true })}>↑</button>
+            <button onClick={() => onPress({ rotateUp: true })}>
+              <ArrowUp size={18} />
+            </button>
           </div>
           <div>
-            <button onClick={() => onPress({ rotateLeft: true })}>←</button>
-            <button onClick={() => onPress({ rotateDown: true })}>↓</button>
-            <button onClick={() => onPress({ rotateRight: true })}>→</button>
+            <button onClick={() => onPress({ rotateLeft: true })}>
+              <ArrowLeft size={18} />
+            </button>
+            <button onClick={() => onPress({ rotateDown: true })}>
+              <ArrowDown size={18} />
+            </button>
+            <button onClick={() => onPress({ rotateRight: true })}>
+              <ArrowRight size={18} />
+            </button>
           </div>
+        </div>
+
+        <div className="controls__fullscreen">
+          {!isFullscreen && (
+            <button onClick={() => toggle()}>
+              {" "}
+              <Maximize size={18} />
+            </button>
+          )}
+          {isFullscreen && (
+            <button onClick={() => toggle()}>
+              {" "}
+              <Minimize size={18} />
+            </button>
+          )}
         </div>
       </div>
     </Html>
