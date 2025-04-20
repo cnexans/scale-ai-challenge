@@ -126,7 +126,10 @@ export default function Home() {
 
   const onPlay = useCallback(() => setPlaying(true), [setPlaying]);
   const onStop = useCallback(() => setPlaying(false), [setPlaying]);
-  const togglePlay = useCallback(() => setPlaying((prev) => !prev), [setPlaying]);
+  const togglePlay = useCallback(
+    () => setPlaying((prev) => !prev),
+    [setPlaying],
+  );
 
   const showLoading = loading || !frames[currentFrame];
 

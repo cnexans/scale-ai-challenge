@@ -1,6 +1,6 @@
 import { Segment, Segments, Html } from "@react-three/drei";
 import { Cuboid } from "../types";
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, useRef } from "react";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -36,8 +36,26 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   return corners;
 }
 
+const popoverGraceTime = 800;
+
 export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
   const [hovered, setHovered] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+  const [hoveringPopover, setHoveringPopover] = useState(false);
+
+  const onOver = useCallback(() => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    setHovered(true);
+  }, []);
+
+  const onOut = useCallback(() => {
+    timeoutRef.current = setTimeout(() => {
+      setHovered(false);
+    }, popoverGraceTime);
+  }, []);
   const cuboidVertices = useMemo(() => getCuboidVertices(cuboid), [cuboid]);
 
   const edges = useMemo(
@@ -58,8 +76,8 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
     [cuboid],
   );
 
-  const geometry = useMemo(() => new BufferGeometry(), []);
   const frontGeometry = useMemo(() => {
+    const geometry = new BufferGeometry();
     const frontFace = [4, 7, 5, 6];
     const vertices = frontFace.flatMap((i) => cuboidVertices[i].toArray());
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
@@ -75,6 +93,7 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
         transparent: true,
         opacity: 0.5,
         side: 2,
+        depthTest: false,
       }),
     [],
   );
@@ -84,9 +103,6 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
       .addVectors(cuboidVertices[4], cuboidVertices[6])
       .multiplyScalar(0.5);
   }, [cuboidVertices]);
-
-  const onOver = useCallback(() => setHovered(true), []);
-  const onOut = useCallback(() => setHovered(false), []);
 
   return (
     <>
@@ -99,17 +115,14 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
       />
 
       <Html position={tagPosition}>
-        {hovered && (
+        {(hovered || hoveringPopover) && (
           <div
-            style={{
-              background: "rgba(0, 0, 0, 0.7)",
-              color: "white",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              fontSize: "12px",
-              transform: "translate(-50%, -50%)",
-              pointerEvents: "none",
+            onPointerEnter={() => setHoveringPopover(true)}
+            onPointerLeave={() => {
+              setHoveringPopover(false);
+              timeoutRef.current = setTimeout(() => setHovered(false), 1000);
             }}
+            className="cuboid-tag__popover"
           >
             {cuboid.label}
             <br />
@@ -125,9 +138,6 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
             start={cuboidVertices[start]}
             end={cuboidVertices[end]}
             color="#0033AA"
-            onPointerOver={onOver}
-            onPointerOut={onOut}
-            onPointerMove={onOver}
           />
         ))}
       </Segments>

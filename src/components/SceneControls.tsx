@@ -51,7 +51,7 @@ export const keyboardControlsMapping: {
   { name: "rotateRight", keys: ["ArrowRight"] },
   { name: "rotateUp", keys: ["ArrowUp"] },
   { name: "rotateDown", keys: ["ArrowDown"] },
-  { name: "space", keys: ["Space"]}
+  { name: "space", keys: ["Space"] },
 ] as const;
 
 function handleControls({
@@ -171,11 +171,11 @@ export function SceneControls({
   });
 
   return (
-      <Html
-        position={position}
-        transform={false}
-        style={{
-          position: "absolute",
+    <Html
+      position={position}
+      transform={false}
+      style={{
+        position: "absolute",
         top: 0,
         left: 0,
         width: "100%",
