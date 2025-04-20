@@ -5,7 +5,8 @@
   "scripts": {
     "start": "parcel src/index.html --dist-dir public",
     "build": "parcel build src/index.html --dist-dir public",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "pnpm exec prettier . --write"
   },
   "devDependencies": {
     "@types/react": "^19.1.2",
@@ -13,6 +14,7 @@
     "@types/three": "^0.157.0",
     "buffer": "^5.5.0||^6.0.0",
     "parcel": "^2.9.3",
+    "prettier": "3.5.3",
     "typescript": "^5.2.2"
   },
   "dependencies": {

@@ -1,7 +1,13 @@
 import { Segment, Segments } from "@react-three/drei";
 import { Cuboid } from "../types";
 import { useMemo } from "react";
-import { BufferGeometry, Float32BufferAttribute, Matrix4, MeshBasicMaterial, Vector3 } from "three";
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Matrix4,
+  MeshBasicMaterial,
+  Vector3,
+} from "three";
 
 function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   const cx = cuboid["position.x"];
@@ -26,7 +32,9 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
   ];
 
   const rotationMatrix = new Matrix4().makeRotationZ(yaw);
-  corners.forEach((v) => v.applyMatrix4(rotationMatrix).add(new Vector3(cx, cy, cz)));
+  corners.forEach((v) =>
+    v.applyMatrix4(rotationMatrix).add(new Vector3(cx, cy, cz)),
+  );
 
   return corners;
 }
@@ -34,21 +42,35 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
 export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
   const cuboidVertices = useMemo(() => getCuboidVertices(cuboid), [cuboid]);
 
-  const edges = useMemo(() => [
-    [0, 1], [1, 2], [2, 3], [3, 0], // Base
-    [4, 5], [5, 6], [6, 7], [7, 4], // Top
-    [0, 4], [1, 5], [2, 6], [3, 7], // Verticals
-  ], [cuboid]);
+  const edges = useMemo(
+    () => [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 0], // Base
+      [4, 5],
+      [5, 6],
+      [6, 7],
+      [7, 4], // Top
+      [0, 4],
+      [1, 5],
+      [2, 6],
+      [3, 7], // Verticals
+    ],
+    [cuboid],
+  );
 
   const geometry = useMemo(() => {
     const geometry = new BufferGeometry();
     return geometry;
-  }, [])
+  }, []);
 
   // Front rectangle
   const frontGeometry = useMemo(() => {
     const frontFace = [4, 7, 5, 6];
-    const vertices = frontFace.flatMap(index => cuboidVertices[index].toArray())
+    const vertices = frontFace.flatMap((index) =>
+      cuboidVertices[index].toArray(),
+    );
     const indices = [0, 1, 2, 1, 2, 3];
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
     geometry.setIndex(indices);
@@ -57,9 +79,14 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
   }, [cuboid]);
 
   const frontMaterial = useMemo(() => {
-    const material = new MeshBasicMaterial({ color: "#87CEEB", transparent: true, opacity: 0.5, side: 2 })
+    const material = new MeshBasicMaterial({
+      color: "#87CEEB",
+      transparent: true,
+      opacity: 0.5,
+      side: 2,
+    });
     return material;
-  }, [])
+  }, []);
 
   return (
     <>
@@ -67,7 +94,12 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
 
       <Segments>
         {edges.map(([start, end], i) => (
-          <Segment key={i} start={cuboidVertices[start]} end={cuboidVertices[end]} color="#0033AA" />
+          <Segment
+            key={i}
+            start={cuboidVertices[start]}
+            end={cuboidVertices[end]}
+            color="#0033AA"
+          />
         ))}
       </Segments>
     </>

@@ -1,33 +1,50 @@
-import { Html, KeyboardControls, PerformanceMonitor, PerspectiveCamera, useKeyboardControls } from "@react-three/drei";
+import {
+  Html,
+  KeyboardControls,
+  PerformanceMonitor,
+  PerspectiveCamera,
+  useKeyboardControls,
+} from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import { useAsync } from "react-use";
 import { Vector3 } from "three";
 import { CuboidTag } from "../components/CuboidTag";
 import { PointCloud } from "../components/PointCloud";
-import { KeyboardCameraControls, keyboardControlsMapping, SceneControls } from "../components/SceneControls";
+import {
+  KeyboardCameraControls,
+  keyboardControlsMapping,
+  SceneControls,
+} from "../components/SceneControls";
 import type { Dataset } from "../types";
 
 function fetchFrames(): Promise<Dataset[]> {
-  const requests = new Array(50).fill(0)
-    .map((_, i) => `frame_${String(i).padStart(2, '0')}.json`)
-    .map(frame => fetch(`https://static.scale.com/uploads/pandaset-challenge/${frame}`))
+  const requests = new Array(50)
+    .fill(0)
+    .map((_, i) => `frame_${String(i).padStart(2, "0")}.json`)
+    .map((frame) =>
+      fetch(`https://static.scale.com/uploads/pandaset-challenge/${frame}`),
+    );
 
   return Promise.all(requests)
-    .then(responses => Promise.all(responses.map(response => response.json())))
-    .then(frames => frames)
+    .then((responses) =>
+      Promise.all(responses.map((response) => response.json())),
+    )
+    .then((frames) => frames);
 }
 
 function LoadingState() {
-  const { camera } = useThree()
-  const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
+  const { camera } = useThree();
+  const position = new Vector3(
+    camera.position.x,
+    camera.position.y,
+    camera.position.z,
+  );
   return (
     <Html position={position}>
-      <div className="loading">
-        Loading...
-      </div>
+      <div className="loading">Loading...</div>
     </Html>
-  )
+  );
 }
 
 const FRAME_INTERVAL_MS = 100;
@@ -71,33 +88,49 @@ export default function Home() {
     };
   }, [playing]);
 
-
   const onChangeCurrentFrame = (frame: number) => {
     if (playing) {
       return;
     }
 
     setCurrentFrame(frame);
-  }
+  };
 
-  if (error) return <div>Error: {error.message}</div>
+  if (error) return <div>Error: {error.message}</div>;
 
   return (
     <main className="container">
-      <KeyboardControls
-        map={keyboardControlsMapping}>
+      <KeyboardControls map={keyboardControlsMapping}>
         <Canvas>
-          <PerspectiveCamera makeDefault position={[0, -37, 30]} fov={75} far={150} rotation={[1.26, 0, 0]} />
-          <SceneControls onChange={onChangeCurrentFrame} currentFrame={currentFrame} frames={value?.map(d => d.frame_id)!} frameCount={value?.length!} onPlay={() => setPlaying(true)} onStop={() => setPlaying(false)} playing={playing} />
+          <PerspectiveCamera
+            makeDefault
+            position={[0, -37, 30]}
+            fov={75}
+            far={150}
+            rotation={[1.26, 0, 0]}
+          />
+          <SceneControls
+            onChange={onChangeCurrentFrame}
+            currentFrame={currentFrame}
+            frames={value?.map((d) => d.frame_id)!}
+            frameCount={value?.length!}
+            onPlay={() => setPlaying(true)}
+            onStop={() => setPlaying(false)}
+            playing={playing}
+          />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />
           {loading && <LoadingState />}
-          {value?.[currentFrame]?.points && <PointCloud points={value?.[currentFrame].points} />}
-          {value?.[currentFrame]?.cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
+          {value?.[currentFrame]?.points && (
+            <PointCloud points={value?.[currentFrame].points} />
+          )}
+          {value?.[currentFrame]?.cuboids.map((cuboid) => (
+            <CuboidTag key={cuboid.uuid} cuboid={cuboid} />
+          ))}
           <KeyboardCameraControls />
           <PerformanceMonitor flipflops={3} />
         </Canvas>
       </KeyboardControls>
     </main>
-  )
+  );
 }

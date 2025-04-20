@@ -3,104 +3,136 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 
 type ControlAction = {
-    forward?: boolean | undefined | null;
-    backward?: boolean | undefined | null;
-    left?: boolean | undefined | null;
-    right?: boolean | undefined | null;
-    up?: boolean | undefined | null;
-    down?: boolean | undefined | null;
-    rotateLeft?: boolean | undefined | null;
-    rotateRight?: boolean | undefined | null;
-    rotateUp?: boolean | undefined | null;
-    rotateDown?: boolean | undefined | null;
-}
+  forward?: boolean | undefined | null;
+  backward?: boolean | undefined | null;
+  left?: boolean | undefined | null;
+  right?: boolean | undefined | null;
+  up?: boolean | undefined | null;
+  down?: boolean | undefined | null;
+  rotateLeft?: boolean | undefined | null;
+  rotateRight?: boolean | undefined | null;
+  rotateUp?: boolean | undefined | null;
+  rotateDown?: boolean | undefined | null;
+};
 
-export const keyboardControlsMapping: {name: keyof ControlAction, keys: string[]}[] = [
-    { name: "forward", keys: ["q", "Q"] },
-    { name: "backward", keys: ["e", "E"] },
-    { name: "up", keys: ["w", "W"] },
-    { name: "down", keys: ["s", "S"] },
-    { name: "left", keys: ["a", "A"] },
-    { name: "right", keys: ["d", "D"] },
-    { name: "rotateLeft", keys: ["ArrowLeft"] },
-    { name: "rotateRight", keys: ["ArrowRight"] },
-    { name: "rotateUp", keys: ["ArrowUp"] },
-    { name: "rotateDown", keys: ["ArrowDown"] },
+export const keyboardControlsMapping: {
+  name: keyof ControlAction;
+  keys: string[];
+}[] = [
+  { name: "forward", keys: ["q", "Q"] },
+  { name: "backward", keys: ["e", "E"] },
+  { name: "up", keys: ["w", "W"] },
+  { name: "down", keys: ["s", "S"] },
+  { name: "left", keys: ["a", "A"] },
+  { name: "right", keys: ["d", "D"] },
+  { name: "rotateLeft", keys: ["ArrowLeft"] },
+  { name: "rotateRight", keys: ["ArrowRight"] },
+  { name: "rotateUp", keys: ["ArrowUp"] },
+  { name: "rotateDown", keys: ["ArrowDown"] },
 ] as const;
 
-function handleControls({ camera, action }: { camera: THREE.Camera, action: ControlAction }) {
-    const moveSpeed = 0.5;
-    const rotSpeed = 0.02;
+function handleControls({
+  camera,
+  action,
+}: {
+  camera: THREE.Camera;
+  action: ControlAction;
+}) {
+  const moveSpeed = 0.5;
+  const rotSpeed = 0.02;
+  if (action.forward) camera.translateY(moveSpeed);
+  if (action.backward) camera.translateY(-moveSpeed);
+  if (action.left) camera.translateX(-moveSpeed);
+  if (action.right) camera.translateX(moveSpeed);
+  if (action.up) camera.translateZ(-moveSpeed);
+  if (action.down) camera.translateZ(moveSpeed);
 
-    // Movimiento relativo a la orientación de la cámara
-    if (action.forward) camera.translateY(moveSpeed);
-    if (action.backward) camera.translateY(-moveSpeed);
-    if (action.left) camera.translateX(-moveSpeed);
-    if (action.right) camera.translateX(moveSpeed);
-    if (action.up) camera.translateZ(-moveSpeed);
-    if (action.down) camera.translateZ(moveSpeed);
+  const zAxis = new Vector3(0, 0, 1); // roll
+  if (action.rotateLeft) camera.rotateOnWorldAxis(zAxis, rotSpeed);
+  if (action.rotateRight) camera.rotateOnWorldAxis(zAxis, -rotSpeed);
+  if (action.rotateUp) camera.rotateX(rotSpeed);
+  if (action.rotateDown) camera.rotateX(-rotSpeed);
 
-    // Rotación segura en ejes locales
-    const zAxis = new Vector3(0, 0, 1); // roll
-    if (action.rotateLeft) camera.rotateOnWorldAxis(zAxis, rotSpeed);
-    if (action.rotateRight) camera.rotateOnWorldAxis(zAxis, -rotSpeed);
-    if (action.rotateUp) camera.rotateX(rotSpeed);
-    if (action.rotateDown) camera.rotateX(-rotSpeed);
-
-    camera.updateMatrixWorld();
+  camera.updateMatrixWorld();
 }
 
 export function KeyboardCameraControls() {
-    const [, get] = useKeyboardControls()
-    useFrame(({ camera }) => {
-        handleControls({ camera, action: get() })
-    });
+  const [, get] = useKeyboardControls();
+  useFrame(({ camera }) => {
+    handleControls({ camera, action: get() });
+  });
 
-    return null
+  return null;
 }
 
-export function SceneControls({ onChange, frames, frameCount, currentFrame, onPlay, onStop, playing }: { onChange: (frame: number) => void, frames: number[], frameCount: number, currentFrame: number, onPlay: () => void, onStop: () => void, playing: boolean }) {
-    const { camera } = useThree()
-    const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
+export function SceneControls({
+  onChange,
+  frames,
+  frameCount,
+  currentFrame,
+  onPlay,
+  onStop,
+  playing,
+}: {
+  onChange: (frame: number) => void;
+  frames: number[];
+  frameCount: number;
+  currentFrame: number;
+  onPlay: () => void;
+  onStop: () => void;
+  playing: boolean;
+}) {
+  const { camera } = useThree();
+  const position = new Vector3(
+    camera.position.x,
+    camera.position.y,
+    camera.position.z,
+  );
 
-    const onPress = function (action: ControlAction) {
-        handleControls({ camera, action })
-    }
+  const onPress = function (action: ControlAction) {
+    handleControls({ camera, action });
+  };
 
-    return (
-        <Html position={position} transform={false}>
-            <div className="controls">
-                <div className="controls__moving">
-                    <button onClick={() => onPress({ forward: true })}>Q</button>
-                    <button onClick={() => onPress({ up: true })}>W</button>
-                    <button onClick={() => onPress({ backward: true })}>E</button>
-                    <button onClick={() => onPress({ left: true })}>A</button>
-                    <button onClick={() => onPress({ down: true })}>S</button>
-                    <button onClick={() => onPress({ right: true })}>D</button>
-                </div>
+  return (
+    <Html position={position} transform={false}>
+      <div className="controls">
+        <div className="controls__moving">
+          <button onClick={() => onPress({ forward: true })}>Q</button>
+          <button onClick={() => onPress({ up: true })}>W</button>
+          <button onClick={() => onPress({ backward: true })}>E</button>
+          <button onClick={() => onPress({ left: true })}>A</button>
+          <button onClick={() => onPress({ down: true })}>S</button>
+          <button onClick={() => onPress({ right: true })}>D</button>
+        </div>
 
-                <div className="controls__frame">
-                    {!playing && <button onClick={onPlay}>Play</button>}
-                    {playing && <button onClick={onStop}>Stop</button>}
-                    <div className="controls__frame__indicator">
-                        {currentFrame + 1}/{frameCount}
-                    </div>
-                    <div className="controls__frame__input">
-                        <input type="range" min={1} max={frameCount} value={currentFrame + 1} onChange={(e) => onChange(Number(e.target.value) - 1)} />
-                    </div>
-                </div>
+        <div className="controls__frame">
+          {!playing && <button onClick={onPlay}>Play</button>}
+          {playing && <button onClick={onStop}>Stop</button>}
+          <div className="controls__frame__indicator">
+            {currentFrame + 1}/{frameCount}
+          </div>
+          <div className="controls__frame__input">
+            <input
+              type="range"
+              min={1}
+              max={frameCount}
+              value={currentFrame + 1}
+              onChange={(e) => onChange(Number(e.target.value) - 1)}
+            />
+          </div>
+        </div>
 
-                <div className="controls__rotating">
-                    <div>
-                        <button onClick={() => onPress({ rotateUp: true })}>↑</button>
-                    </div>
-                    <div>
-                        <button onClick={() => onPress({ rotateLeft: true })}>←</button>
-                        <button onClick={() => onPress({ rotateDown: true })}>↓</button>
-                        <button onClick={() => onPress({ rotateRight: true })}>→</button>
-                    </div>
-                </div>
-            </div>
-        </Html>
-    );
+        <div className="controls__rotating">
+          <div>
+            <button onClick={() => onPress({ rotateUp: true })}>↑</button>
+          </div>
+          <div>
+            <button onClick={() => onPress({ rotateLeft: true })}>←</button>
+            <button onClick={() => onPress({ rotateDown: true })}>↓</button>
+            <button onClick={() => onPress({ rotateRight: true })}>→</button>
+          </div>
+        </div>
+      </div>
+    </Html>
+  );
 }
