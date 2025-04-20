@@ -12,7 +12,6 @@ import { Vector3 } from "three";
 import { CuboidTag } from "../components/CuboidTag";
 import { PointCloud } from "../components/PointCloud";
 import {
-  KeyboardCameraControls,
   keyboardControlsMapping,
   SceneControls,
 } from "../components/SceneControls";
@@ -125,6 +124,10 @@ export default function Home() {
 
   if (error) return <div>Error: {error.message}</div>;
 
+  const onPlay = useCallback(() => setPlaying(true), [setPlaying]);
+  const onStop = useCallback(() => setPlaying(false), [setPlaying]);
+  const togglePlay = useCallback(() => setPlaying((prev) => !prev), [setPlaying]);
+
   const showLoading = loading || !frames[currentFrame];
 
   return (
@@ -142,8 +145,9 @@ export default function Home() {
             onChange={onChangeCurrentFrame}
             currentFrame={currentFrame}
             frameCount={frameCount}
-            onPlay={() => setPlaying(true)}
-            onStop={() => setPlaying(false)}
+            onPlay={onPlay}
+            onStop={onStop}
+            togglePlay={togglePlay}
             playing={playing}
             containerRef={containerRef}
             loading={loading}
@@ -157,7 +161,6 @@ export default function Home() {
           {frames[currentFrame]?.cuboids.map((cuboid) => (
             <CuboidTag key={cuboid.uuid} cuboid={cuboid} />
           ))}
-          <KeyboardCameraControls />
           <PerformanceMonitor flipflops={3} />
         </Canvas>
       </KeyboardControls>

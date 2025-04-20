@@ -1,6 +1,6 @@
 import { Html, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { RefObject, useCallback, useState } from "react";
+import { RefObject, useCallback, useRef, useState } from "react";
 import { useFullscreen, useToggle } from "react-use";
 import { Vector3 } from "three";
 import {
@@ -34,6 +34,7 @@ type ControlAction = {
   rotateRight?: boolean | undefined | null;
   rotateUp?: boolean | undefined | null;
   rotateDown?: boolean | undefined | null;
+  space?: boolean | undefined | null;
 };
 
 export const keyboardControlsMapping: {
@@ -50,14 +51,19 @@ export const keyboardControlsMapping: {
   { name: "rotateRight", keys: ["ArrowRight"] },
   { name: "rotateUp", keys: ["ArrowUp"] },
   { name: "rotateDown", keys: ["ArrowDown"] },
+  { name: "space", keys: ["Space"]}
 ] as const;
 
 function handleControls({
   camera,
   action,
+  togglePlay,
+  spacePressedRef,
 }: {
   camera: THREE.Camera;
   action: ControlAction;
+  togglePlay: () => void;
+  spacePressedRef: React.MutableRefObject<boolean>;
 }) {
   const moveSpeed = 0.5;
   const rotSpeed = 0.02;
@@ -68,22 +74,20 @@ function handleControls({
   if (action.up) camera.translateZ(-moveSpeed);
   if (action.down) camera.translateZ(moveSpeed);
 
-  const zAxis = new Vector3(0, 0, 1); // roll
+  const zAxis = new Vector3(0, 0, 1);
   if (action.rotateLeft) camera.rotateOnWorldAxis(zAxis, rotSpeed);
   if (action.rotateRight) camera.rotateOnWorldAxis(zAxis, -rotSpeed);
   if (action.rotateUp) camera.rotateX(rotSpeed);
   if (action.rotateDown) camera.rotateX(-rotSpeed);
 
+  if (action.space && !spacePressedRef.current) {
+    togglePlay();
+    spacePressedRef.current = true;
+  } else if (!action.space) {
+    spacePressedRef.current = false;
+  }
+
   camera.updateMatrixWorld();
-}
-
-export function KeyboardCameraControls() {
-  const [, get] = useKeyboardControls();
-  useFrame(({ camera }) => {
-    handleControls({ camera, action: get() });
-  });
-
-  return null;
 }
 
 export function SceneControls({
@@ -92,6 +96,7 @@ export function SceneControls({
   currentFrame,
   onPlay,
   onStop,
+  togglePlay,
   playing,
   containerRef,
   loading,
@@ -101,11 +106,14 @@ export function SceneControls({
   currentFrame: number;
   onPlay: () => void;
   onStop: () => void;
+  togglePlay: () => void;
   playing: boolean;
   containerRef: RefObject<HTMLCanvasElement | null>;
   loading: boolean;
 }) {
   const { camera } = useThree();
+
+  const spacePressedRef = useRef(false);
 
   const [show, toggle] = useToggle(false);
   // @ts-ignore
@@ -121,9 +129,9 @@ export function SceneControls({
 
   const onPress = useCallback(
     (action: ControlAction) => {
-      handleControls({ camera, action });
+      handleControls({ camera, action, togglePlay, spacePressedRef });
     },
-    [camera],
+    [camera, togglePlay],
   );
 
   const onPrevious = useCallback(() => {
@@ -157,12 +165,17 @@ export function SceneControls({
     [onChange],
   );
 
+  const [, get] = useKeyboardControls();
+  useFrame(({ camera }) => {
+    handleControls({ camera, action: get(), togglePlay, spacePressedRef });
+  });
+
   return (
-    <Html
-      position={position}
-      transform={false}
-      style={{
-        position: "absolute",
+      <Html
+        position={position}
+        transform={false}
+        style={{
+          position: "absolute",
         top: 0,
         left: 0,
         width: "100%",
