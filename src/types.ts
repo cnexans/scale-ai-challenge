@@ -1,6 +1,6 @@
 export type Dataset = {
     frame_id: number
-    points: Point[]
+    points: DataPoint[]
     cuboids: Cuboid[]
 }
 
@@ -33,4 +33,4 @@ export type Cuboid = {
     "cuboids.sensor_id": number
 }
 
-export type Point = [number, number, number]
+export type DataPoint = [number, number, number]
