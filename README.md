@@ -1,5 +1,37 @@
 # 3D Scene Visualization Challenge
 
+## Notes from the author
+
+### Documentation and Tools
+
+During the development of this challenge, I referenced the following documentation:
+
+- [React-use documentation](https://streamich.github.io/react-use/)
+- [React Drei docs and Storybook](https://drei.docs.pmnd.rs/)
+- [React Three Fiber documentation](https://r3f.docs.pmnd.rs/)
+
+Performance tuning was guided primarily by:
+
+- [Scaling performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
+- [Avoiding pitfalls](https://r3f.docs.pmnd.rs/advanced/pitfalls#use-starttransition-for-expensive-ops)
+
+I also took inspiration from [this talk](https://www.youtube.com/watch?v=TgpTG5XYoz4) by the AG Grid maintainer, which covers performance improvements through `ref` and mutations instead of React state.
+
+### Performance Notes
+
+- Geometry buffers are reused where possible.
+- Expensive updates are wrapped with `startTransition`.
+- Color mapping and position updates avoid reallocating arrays when frame changes are small.
+- There’s still room for improvement: e.g., offloading heavy computation to worker threads, more aggressive use of refs/mutations, and selective lazy rendering.
+
+### AI Assistance
+
+- I prototyped layout and control positioning with [v0](https://v0.dev), mainly to iterate quickly on CSS.
+- For debugging and control logic, I used ChatGPT and Claude (Windsurf) to bounce off specific problems, especially around camera behavior and cuboid rendering.
+- All final code structure and implementation were written and reasoned through by me.
+
+## Challenge statement
+
 Welcome to our technical challenge! In this exercise, you are tasked to create a 3D visualization tool using the dependencies provided in the `package.json`. Your application will render a 3D scene given a JSON input containing information about points and cuboids.
 
 ### Provided Files
