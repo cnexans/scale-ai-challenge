@@ -1,4 +1,4 @@
-import { Html, KeyboardControls, PerspectiveCamera, Segment, Segments, useKeyboardControls } from "@react-three/drei";
+import { Html, KeyboardControls, PerformanceMonitor, PerspectiveCamera, Segment, Segments, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAsync } from "react-use";
@@ -116,7 +116,6 @@ export function KeyboardCameraControls() {
       rotateLeft, rotateRight,
       rotateUp, rotateDown,
     } = get();
-
     const moveSpeed = 0.5;
     const rotSpeed = 0.02;
 
@@ -142,7 +141,6 @@ export function KeyboardCameraControls() {
 
 function SceneControls({ onChange, frames, frameCount, currentFrame, onPlay, onStop, playing }: { onChange: (frame: number) => void, frames: number[], frameCount: number, currentFrame: number, onPlay: () => void, onStop: () => void, playing: boolean }) {
   const { camera } = useThree()
-  // Bottom right of current camera
   const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
 
   const onPress = function ({
@@ -221,6 +219,18 @@ function SceneControls({ onChange, frames, frameCount, currentFrame, onPlay, onS
   );
 }
 
+function LoadingState() {
+  const { camera } = useThree()
+  const position = new Vector3(camera.position.x, camera.position.y, camera.position.z);
+  return (
+    <Html position={position}>
+      <div className="loading">
+        Loading...
+      </div>
+    </Html>
+  )
+}
+
 const FRAME_INTERVAL_MS = 100;
 
 export default function Home() {
@@ -271,7 +281,6 @@ export default function Home() {
     setCurrentFrame(frame);
   }
 
-  if (loading) return <div>Loading...</div>
   if (error) return <div>Error: {error.message}</div>
 
   return (
@@ -294,9 +303,11 @@ export default function Home() {
           <SceneControls onChange={onChangeCurrentFrame} currentFrame={currentFrame} frames={value?.map(d => d.frame_id)!} frameCount={value?.length!} onPlay={() => setPlaying(true)} onStop={() => setPlaying(false)} playing={playing} />
           <ambientLight intensity={0.3} />
           <pointLight position={[10, 10, 10]} />
-          <PointCloud points={value?.[currentFrame].points!} />
-          {value?.[currentFrame].cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
+          {loading && <LoadingState />}
+          {value?.[currentFrame]?.points && <PointCloud points={value?.[currentFrame].points} />}
+          {value?.[currentFrame]?.cuboids.map(cuboid => <CuboidTag key={cuboid.uuid} cuboid={cuboid} />)}
           <KeyboardCameraControls />
+          <PerformanceMonitor flipflops={3} />
         </Canvas>
       </KeyboardControls>
     </main>
