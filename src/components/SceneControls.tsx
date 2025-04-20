@@ -111,6 +111,30 @@ export function SceneControls({
           <div className="controls__frame__indicator">
             {currentFrame + 1}/{frameCount}
           </div>
+          <div className="controls__frame__discrete">
+            <button
+              onClick={() => {
+                if (currentFrame == 0) {
+                  onChange(frameCount - 1);
+                  return;
+                }
+                onChange(currentFrame - 1);
+              }}
+            >
+              {"<"}
+            </button>
+            <button
+              onClick={() => {
+                if (currentFrame == frameCount - 1) {
+                  onChange(0);
+                  return;
+                }
+                onChange(currentFrame + 1);
+              }}
+            >
+              {">"}
+            </button>
+          </div>
           <div className="controls__frame__input">
             <input
               type="range"

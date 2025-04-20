@@ -1,6 +1,6 @@
-import { Segment, Segments } from "@react-three/drei";
+import { Segment, Segments, Html } from "@react-three/drei";
 import { Cuboid } from "../types";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -40,6 +40,7 @@ function getCuboidVertices(cuboid: Cuboid): Vector3[] {
 }
 
 export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
+  const [hovered, setHovered] = useState(false);
   const cuboidVertices = useMemo(() => getCuboidVertices(cuboid), [cuboid]);
 
   const edges = useMemo(
@@ -88,9 +89,45 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
     return material;
   }, []);
 
+  // Calculate center position for the tag (front face center)
+  const tagPosition = useMemo(() => {
+    const frontCenter = new Vector3()
+      .addVectors(
+        cuboidVertices[4], // Top-left front
+        cuboidVertices[6], // Bottom-right front
+      )
+      .multiplyScalar(0.5);
+    return frontCenter;
+  }, [cuboidVertices]);
+
   return (
     <>
-      <mesh geometry={frontGeometry} material={frontMaterial} />
+      <mesh
+        geometry={frontGeometry}
+        material={frontMaterial}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+      />
+
+      <Html position={tagPosition}>
+        {hovered && (
+          <div
+            style={{
+              background: "rgba(0, 0, 0, 0.7)",
+              color: "white",
+              padding: "4px 8px",
+              borderRadius: "4px",
+              fontSize: "12px",
+              transform: "translate(-50%, -50%)",
+              pointerEvents: "none",
+            }}
+          >
+            {cuboid.label}
+            <br />
+            {cuboid.stationary ? "Stationary" : "Moving"}
+          </div>
+        )}
+      </Html>
 
       <Segments>
         {edges.map(([start, end], i) => (
