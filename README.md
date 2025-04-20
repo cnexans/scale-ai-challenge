@@ -1,5 +1,11 @@
 # 3D Scene Visualization Challenge
 
+This repository contains my implementation of the take-home challenge for the Software Engineer position at Scale AI.
+
+🔗 Live demo: [https://scaleai.carlosnexans.com/](https://scaleai.carlosnexans.com/)
+
+![screenshot](docs/screenshot.png)
+
 ## Notes from the author
 
 ### Documentation and Tools
@@ -29,6 +35,11 @@ I also took inspiration from [this talk](https://www.youtube.com/watch?v=TgpTG5X
 - I prototyped layout and control positioning with [v0](https://v0.dev), mainly to iterate quickly on CSS.
 - For debugging and control logic, I used ChatGPT and Claude (Windsurf) to bounce off specific problems, especially around camera behavior and cuboid rendering.
 - All final code structure and implementation were written and reasoned through by me.
+
+### Code Quality Notes
+
+- Built with Typescript and added quality tooling: `eslint` and `prettier`.
+- Added a Github workflow for code quality checks: `typecheck`, `lint` and `format`
 
 ## Challenge statement
 
