@@ -119,9 +119,12 @@ export function SceneControls({
     camera.position.z,
   );
 
-  const onPress = useCallback((action: ControlAction) => {
-    handleControls({ camera, action });
-  }, [camera]);
+  const onPress = useCallback(
+    (action: ControlAction) => {
+      handleControls({ camera, action });
+    },
+    [camera],
+  );
 
   const onPrevious = useCallback(() => {
     if (playing) {
@@ -147,9 +150,12 @@ export function SceneControls({
     onChange(currentFrame + 1);
   }, [currentFrame, frameCount, onChange, playing]);
 
-  const onChangeRange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(Number(e.target.value) - 1);
-  }, [onChange]);
+  const onChangeRange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onChange(Number(e.target.value) - 1);
+    },
+    [onChange],
+  );
 
   return (
     <Html

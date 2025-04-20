@@ -95,6 +95,7 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
         material={frontMaterial}
         onPointerOver={onOver}
         onPointerOut={onOut}
+        onPointerMove={onOver}
       />
 
       <Html position={tagPosition}>
@@ -126,6 +127,7 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
             color="#0033AA"
             onPointerOver={onOver}
             onPointerOut={onOut}
+            onPointerMove={onOver}
           />
         ))}
       </Segments>

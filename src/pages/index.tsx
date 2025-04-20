@@ -36,7 +36,9 @@ function useProgressiveFrameLoader(): {
 
     const loadFrame = async (i: number) => {
       try {
-        const res = await fetch(`https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`);
+        const res = await fetch(
+          `https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`,
+        );
         const json = await res.json();
         temp[i] = json;
         ready++;
@@ -59,7 +61,6 @@ function useProgressiveFrameLoader(): {
 
   return { frames, loading, error };
 }
-
 
 function LoadingState() {
   const { camera } = useThree();
@@ -115,9 +116,12 @@ export default function Home() {
     };
   }, [playing]);
 
-  const onChangeCurrentFrame = useCallback((frame: number) => {
-    setCurrentFrame(frame);
-  }, [setCurrentFrame]);
+  const onChangeCurrentFrame = useCallback(
+    (frame: number) => {
+      setCurrentFrame(frame);
+    },
+    [setCurrentFrame],
+  );
 
   if (error) return <div>Error: {error.message}</div>;
 
