@@ -1,8 +1,8 @@
-import { Html, KeyboardControls, PerformanceMonitor, PerspectiveCamera, Segment, Segments, useKeyboardControls } from "@react-three/drei";
+import { Html, KeyboardControls, PerformanceMonitor, PerspectiveCamera, PointMaterial, Segment, Segments, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAsync } from "react-use";
-import { BufferGeometry, Float32BufferAttribute, Matrix4, Vector3 } from "three";
+import { BufferGeometry, Float32BufferAttribute, Matrix4, MeshBasicMaterial, PointsMaterial, Vector3 } from "three";
 import type { Cuboid, DataPoint, Dataset } from "../types";
 
 function fetchFrames(): Promise<Dataset[]> {
@@ -34,12 +34,20 @@ function PointCloud({ points }: { points: DataPoint[] }) {
     geometryRef.current.computeBoundingSphere();
   }, [points]);
 
+  const pointMaterial = useMemo(() => {
+    const material = new PointsMaterial({
+      color: "white",
+      size: 0.07,
+      sizeAttenuation: true
+    });
+
+    return material;
+  }, []);
+
   if (!points || points.length === 0) return null;
 
   return (
-    <points geometry={geometryRef.current} frustumCulled={false}>
-      <pointsMaterial attach="material" size={0.07} color="white" sizeAttenuation />
-    </points>
+    <points geometry={geometryRef.current} frustumCulled={false} material={pointMaterial} />
   );
 }
 
@@ -80,10 +88,14 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
     [0, 4], [1, 5], [2, 6], [3, 7], // Verticals
   ], [cuboid]);
 
+  const geometry = useMemo(() => {
+    const geometry = new BufferGeometry();
+    return geometry;
+  }, [])
+
   // Front rectangle
   const frontGeometry = useMemo(() => {
     const frontFace = [4, 7, 5, 6];
-    const geometry = new BufferGeometry();
     const vertices = frontFace.flatMap(index => cuboidVertices[index].toArray())
     const indices = [0, 1, 2, 1, 2, 3];
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
@@ -92,11 +104,14 @@ export function CuboidTag({ cuboid }: { cuboid: Cuboid }) {
     return geometry;
   }, [cuboid]);
 
+  const frontMaterial = useMemo(() => {
+    const material = new MeshBasicMaterial({ color: "#87CEEB", transparent: true, opacity: 0.5, side: 2 })
+    return material;
+  }, [])
+
   return (
     <>
-      <mesh geometry={frontGeometry}>
-        <meshBasicMaterial color="#87CEEB" transparent opacity={0.5} side={2} />
-      </mesh>
+      <mesh geometry={frontGeometry} material={frontMaterial} />
 
       <Segments>
         {edges.map(([start, end], i) => (
