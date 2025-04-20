@@ -1,6 +1,6 @@
 import { Html, useKeyboardControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { RefObject, useState } from "react";
+import { RefObject, useCallback, useState } from "react";
 import { useFullscreen, useToggle } from "react-use";
 import { Vector3 } from "three";
 import {
@@ -118,11 +118,11 @@ export function SceneControls({
     camera.position.z,
   );
 
-  const onPress = (action: ControlAction) => {
+  const onPress = useCallback((action: ControlAction) => {
     handleControls({ camera, action });
-  };
+  }, [camera]);
 
-  const onPrevious = () => {
+  const onPrevious = useCallback(() => {
     if (playing) {
       return;
     }
@@ -132,9 +132,9 @@ export function SceneControls({
       return;
     }
     onChange(currentFrame - 1);
-  };
+  }, [currentFrame, frameCount, onChange, playing]);
 
-  const onNext = () => {
+  const onNext = useCallback(() => {
     if (playing) {
       return;
     }
@@ -144,11 +144,11 @@ export function SceneControls({
       return;
     }
     onChange(currentFrame + 1);
-  };
+  }, [currentFrame, frameCount, onChange, playing]);
 
-  const onChangeRange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onChangeRange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(Number(e.target.value) - 1);
-  };
+  }, [onChange]);
 
   return (
     <Html

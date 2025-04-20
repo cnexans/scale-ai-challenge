@@ -6,7 +6,7 @@ import {
   useKeyboardControls,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAsync } from "react-use";
 import { Vector3 } from "three";
 import { CuboidTag } from "../components/CuboidTag";
@@ -88,9 +88,9 @@ export default function Home() {
     };
   }, [playing]);
 
-  const onChangeCurrentFrame = (frame: number) => {
+  const onChangeCurrentFrame = useCallback((frame: number) => {
     setCurrentFrame(frame);
-  };
+  }, [setCurrentFrame]);
 
   if (error) return <div>Error: {error.message}</div>;
 
