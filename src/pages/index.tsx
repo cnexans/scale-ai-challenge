@@ -29,8 +29,12 @@ function useProgressiveFrameLoader(): {
 
     const loadFrame = async (i: number) => {
       try {
+        // Frames are vendored under static/data/frames so the demo runs
+        // offline, without depending on Scale AI's external domain.
+        // Original source (kept as reference / fallback):
+        // `https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`
         const res = await fetch(
-          `https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`,
+          `data/frames/frame_${String(i).padStart(2, "0")}.json`,
         );
         const json = await res.json();
         temp[i] = json;

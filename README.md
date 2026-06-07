@@ -6,6 +6,26 @@ This repository contains my implementation of the take-home challenge for the So
 
 ![screenshot](docs/screenshot.png)
 
+## Running the demo
+
+The 50 PandaSet frames are vendored in this repo under `static/data/frames/`
+so the demo runs fully offline, without depending on Scale AI's external
+domain. The frames are stored with [Git LFS](https://git-lfs.com/) (~225 MB
+total), so make sure LFS is installed before cloning:
+
+```bash
+git lfs install
+git clone https://github.com/cnexans/scale-ai-challenge.git
+cd scale-ai-challenge
+pnpm install
+pnpm start   # serves at http://localhost:1234
+```
+
+At dev/build time `parcel-reporter-static-files-copy` copies `static/` into the
+output, so the app fetches each frame from `data/frames/frame_XX.json` instead
+of the original `https://static.scale.com/uploads/pandaset-challenge/` URL
+(kept as a reference/fallback in `src/pages/index.tsx`).
+
 ## Notes from the author
 
 ### Documentation and Tools
