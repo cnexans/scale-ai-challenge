@@ -6,6 +6,30 @@ This repository contains my implementation of the take-home challenge for the So
 
 ![screenshot](docs/screenshot.png)
 
+## Running the demo
+
+The 50 PandaSet frames are vendored in this repo under `static/data/frames/`
+so the demo runs fully offline, without depending on Scale AI's external
+domain. The point clouds are downsampled (~24k points/frame, ~29 MB total) and
+committed as plain JSON — **no Git LFS required**, so a plain `git clone` and
+any static host work out of the box:
+
+```bash
+git clone https://github.com/cnexans/scale-ai-challenge.git
+cd scale-ai-challenge
+pnpm install
+pnpm start   # serves at http://localhost:1234
+```
+
+At dev/build time `parcel-reporter-static-files-copy` copies `static/` into the
+output, so the app fetches each frame from `data/frames/frame_XX.json` instead
+of the original `https://static.scale.com/uploads/pandaset-challenge/` URL
+(kept as a reference/fallback in `src/pages/index.tsx`).
+
+> The full-resolution frames (~169k points/frame, ~217 MB) were downsampled to
+> keep the repo cloneable without LFS. To regenerate from a different source,
+> drop the full JSON frames into `static/data/frames/` and adjust the stride.
+
 ## Notes from the author
 
 ### Documentation and Tools

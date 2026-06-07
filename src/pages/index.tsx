@@ -28,11 +28,34 @@ function useProgressiveFrameLoader(): {
     let ready = 0;
 
     const loadFrame = async (i: number) => {
+      const url = `data/frames/frame_${String(i).padStart(2, "0")}.json`;
       try {
-        const res = await fetch(
-          `https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`,
-        );
-        const json = await res.json();
+        // Frames are vendored under static/data/frames so the demo runs
+        // offline, without depending on Scale AI's external domain.
+        // Original source (kept as reference / fallback):
+        // `https://static.scale.com/uploads/pandaset-challenge/frame_${String(i).padStart(2, "0")}.json`
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+        }
+
+        // Defensive parse: if the host serves something that is not valid
+        // JSON (e.g. a Git LFS pointer when the data was committed via LFS
+        // but never pulled), fail with a clear message instead of letting a
+        // raw SyntaxError bubble up and crash the React tree.
+        const raw = await res.text();
+        let json: Dataset;
+        try {
+          json = JSON.parse(raw);
+        } catch {
+          throw new Error(
+            `Frame ${url} is not valid JSON. ` +
+              `Got: "${raw.slice(0, 60).replace(/\n/g, " ")}…". ` +
+              `If you see a Git LFS pointer, the data was not materialized; ` +
+              `the frames must be served as real JSON.`,
+          );
+        }
+
         temp[i] = json;
         ready++;
 
@@ -43,7 +66,11 @@ function useProgressiveFrameLoader(): {
           setFrames([...temp]);
         }
       } catch (err) {
-        setError(err instanceof Error ? err : new Error("Unknown error"));
+        const error = err instanceof Error ? err : new Error("Unknown error");
+        // Surface a clear, un-minified message in the console so the failure
+        // is debuggable in production builds too.
+        console.error(`[frame-loader] ${error.message}`, error);
+        setError(error);
       }
     };
 
@@ -116,14 +143,26 @@ export default function Home() {
     [setCurrentFrame],
   );
 
-  if (error) return <div>Error: {error.message}</div>;
-
   const onPlay = useCallback(() => setPlaying(true), [setPlaying]);
   const onStop = useCallback(() => setPlaying(false), [setPlaying]);
   const togglePlay = useCallback(
     () => setPlaying((prev) => !prev),
     [setPlaying],
   );
+
+  // NOTE: every hook above must run on every render. Returning early *before*
+  // these `useCallback`s (as this code used to) changes the number of hooks
+  // between renders the moment `error` becomes truthy, which throws React
+  // error #300 ("Rendered fewer hooks than expected") and tears down the
+  // WebGL canvas ("THREE.WebGLRenderer: Context Lost"). Keep all early
+  // returns below the last hook.
+  if (error) {
+    return (
+      <main className="container">
+        <div className="loading">Error loading frames: {error.message}</div>
+      </main>
+    );
+  }
 
   const showLoading = loading || !frames[currentFrame];
 
